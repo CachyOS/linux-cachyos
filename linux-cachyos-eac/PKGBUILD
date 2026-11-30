@@ -258,6 +258,7 @@ _nv_580xx_pkg="NVIDIA-Linux-x86_64-${_nv_580xx_ver}"
 source=(
     "https://github.com/CachyOS/linux/releases/download/${_srcname}/${_srcname}.tar.gz"{,.asc}
     "config"
+    "55-skip-cachyos-eac.install"
 )
 validpgpkeys=(
   E18447AC260021D31F3FF6C4C8A2A4774B8B63C4  # Eric Naim <dnaim@cachyos.org>
@@ -762,6 +763,12 @@ _package() {
 
     # remove build links
     rm "$modulesdir"/build
+
+    # Skip UKI generation for the EAC kernel
+    if [ "$_eac" = "yes" ]; then
+        install -Dm755 "${srcdir}/55-skip-cachyos-eac.install" \
+            "$pkgdir/usr/lib/kernel/install.d/55-skip-cachyos-eac.install"
+    fi
 }
 
 _package-headers() {
@@ -991,6 +998,7 @@ done
 b2sums=('2c4431a2b5033832bb934845977ee8a6355228b41527fd70e0c3dc51453344c639710f28718e503a880b2273d8c82af5976ff20b8aabb3c1a372e3f37de89864'
         'SKIP'
         'e6fc382da6b317f14b0ffe1e22e120ea8c9efa03a95ee58360765629b7b81f89e98f04349134232215ae0ff8aa10c2200a7551a3c3aeb1e5d1fb1e4c5673f0e9'
+        '9bd2f4df139cb6218b4853e4765397cbc277f1b8b2ed094cf149036d26af4da45fd0b89777396f9e6b867f83be4fd308900f57b956cf9023e988f93412adc033'
         'c992567bd7dd8553432be496ffa1c17e2f5ebe9c7edb51945cf977e1b742dd6517c210d8843bb82744ca705efd07f8027cd7dde41b50215ebd707a34aa81462e'
         'b280c40607e323e7c1605a1a8f4776709560a1e3d8ade149ef7d79a1bd44bb818a79d9e8b9a14786603d0695bcaf1c9f4ed6a0e2bd936d88fd30b4bd96d76d00'
         '485afc639ad2ea8d28c31e3aed68377789d312cbc62dd0ded2a10bde92767c34bc9c0cddd129b16f28a2035464290fc20f9b0790e002cb65fe851db95c958a2c'
