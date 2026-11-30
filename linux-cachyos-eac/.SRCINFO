@@ -1,6 +1,6 @@
 pkgbase = linux-cachyos-eac
 	pkgdesc = Linux EEVDF + LTO Cachy Sauce Kernel by CachyOS configured for Easy Anti-Cheat Linux v2
-	pkgver = 7.3.6
+	pkgver = 7.3.7
 	pkgrel = 1
 	url = https://github.com/CachyOS/linux-cachyos
 	arch = x86_64
@@ -32,8 +32,8 @@ pkgbase = linux-cachyos-eac
 	options = !strip
 	options = !debug
 	options = !lto
-	source = https://github.com/CachyOS/linux/releases/download/cachyos-7.3.6-1/cachyos-7.3.6-1.tar.gz
-	source = https://github.com/CachyOS/linux/releases/download/cachyos-7.3.6-1/cachyos-7.3.6-1.tar.gz.asc
+	source = https://github.com/CachyOS/linux/releases/download/cachyos-7.3.7-1/cachyos-7.3.7-1.tar.gz
+	source = https://github.com/CachyOS/linux/releases/download/cachyos-7.3.7-1/cachyos-7.3.7-1.tar.gz.asc
 	source = config
 	source = https://raw.githubusercontent.com/cachyos/kernel-patches/master/7.3/misc/dkms-clang.patch
 	source = git+https://github.com/cachyos/zfs.git#commit=fb48c76e17d3e0092fbba430a9eec1960e1b9961
@@ -48,7 +48,7 @@ pkgbase = linux-cachyos-eac
 	source = https://raw.githubusercontent.com/cachyos/kernel-patches/master/7.3/misc/r8125/0001-Remove-rtltool.patch
 	validpgpkeys = E18447AC260021D31F3FF6C4C8A2A4774B8B63C4
 	validpgpkeys = E8B9AA39F054E30E8290D492C3C4820857F654FE
-	b2sums = 67e2a98ad5df5469afae493c34a3f2155932abb94b16c016a8782790bf3a305f91c03b126555294bd4f88d74952bb997f4839b5769980dafbcad08d0579ac7ea
+	b2sums = 753e7dfbac8d30aa4d966bdca0a9a8fa1f15c9916a580420a6de03ee606539b365a8b5af7a08d2e7106b8be0486ac7bd18f268ae70bfd92e9bd55010a1c7e796
 	b2sums = SKIP
 	b2sums = e6fc382da6b317f14b0ffe1e22e120ea8c9efa03a95ee58360765629b7b81f89e98f04349134232215ae0ff8aa10c2200a7551a3c3aeb1e5d1fb1e4c5673f0e9
 	b2sums = c992567bd7dd8553432be496ffa1c17e2f5ebe9c7edb51945cf977e1b742dd6517c210d8843bb82744ca705efd07f8027cd7dde41b50215ebd707a34aa81462e
@@ -102,13 +102,13 @@ pkgname = linux-cachyos-eac-zfs
 	pkgdesc = zfs module for the Linux EEVDF + LTO Cachy Sauce Kernel by CachyOS configured for Easy Anti-Cheat Linux v2 kernel
 	license = CDDL
 	depends = pahole
-	depends = linux-cachyos-eac=7.3.6-1
+	depends = linux-cachyos-eac=7.3.7-1
 	provides = ZFS-MODULE
 
 pkgname = linux-cachyos-eac-nvidia-open
 	pkgdesc = nvidia open modules of 620.73.04 driver for the linux-cachyos-eac kernel
 	license = MIT AND GPL-2.0-only
-	depends = linux-cachyos-eac=7.3.6-1
+	depends = linux-cachyos-eac=7.3.7-1
 	depends = nvidia-utils=620.73.04
 	depends = libglvnd
 	provides = NVIDIA-MODULE
@@ -118,7 +118,7 @@ pkgname = linux-cachyos-eac-nvidia-open
 pkgname = linux-cachyos-eac-nvidia-580xx
 	pkgdesc = nvidia module of 580.196.07 driver for the linux-cachyos-eac kernel
 	license = custom
-	depends = linux-cachyos-eac=7.3.6-1
+	depends = linux-cachyos-eac=7.3.7-1
 	depends = nvidia-580xx-utils=580.196.07
 	depends = libglvnd
 	provides = NVIDIA-MODULE
@@ -127,4 +127,4 @@ pkgname = linux-cachyos-eac-nvidia-580xx
 pkgname = linux-cachyos-eac-r8125
 	pkgdesc = r8125 modules for the linux-cachyos-eac kernel
 	license = GPL-2.0-only
-	depends = linux-cachyos-eac=7.3.6-1
+	depends = linux-cachyos-eac=7.3.7-1
