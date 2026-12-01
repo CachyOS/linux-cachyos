@@ -160,7 +160,7 @@ _minor=7
 #_minorc=$((_minor+1))
 #_rcver=rc8
 pkgver=${_major}.${_minor}
-_tagrel=1
+_tagrel=2
 pkgrel=1
 _srcname=cachyos-${_major}.${_minor}-${_tagrel}
 pkgdesc='Linux EEVDF scheduler Kernel by CachyOS targeted for Servers workloads'
@@ -801,6 +801,6 @@ for _p in "${pkgname[@]}"; do
     }"
 done
 
-b2sums=('753e7dfbac8d30aa4d966bdca0a9a8fa1f15c9916a580420a6de03ee606539b365a8b5af7a08d2e7106b8be0486ac7bd18f268ae70bfd92e9bd55010a1c7e796'
+b2sums=('419c407abe8f7c67e4aac300cef906a421addc873c760724d7a2a6306af5be3d3a34e9b6f8fb54a8dcd494fa347112e50debdd92c43f87694ce256845c414e17'
         'SKIP'
         'e6fc382da6b317f14b0ffe1e22e120ea8c9efa03a95ee58360765629b7b81f89e98f04349134232215ae0ff8aa10c2200a7551a3c3aeb1e5d1fb1e4c5673f0e9')
