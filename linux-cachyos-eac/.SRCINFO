@@ -45,6 +45,7 @@ pkgbase = linux-cachyos-eac
 	source = https://raw.githubusercontent.com/cachyos/kernel-patches/master/7.3/misc/nvidia-580xx/0002-fix-hw-cursor-kde.patch
 	source = git+https://github.com/aravance/r8125.git#commit=7ae458895545f023fc27d8f3d1385e21b6b581cf
 	source = https://raw.githubusercontent.com/cachyos/kernel-patches/master/7.3/misc/r8125/0001-Remove-rtltool.patch
+	source = git+https://github.com/0x7375646F/Linuwu-Sense.git#commit=4483b6c38b9bb963ac9ada9ca476578e0c63cc08
 	validpgpkeys = E18447AC260021D31F3FF6C4C8A2A4774B8B63C4
 	validpgpkeys = E8B9AA39F054E30E8290D492C3C4820857F654FE
 	b2sums = 419c407abe8f7c67e4aac300cef906a421addc873c760724d7a2a6306af5be3d3a34e9b6f8fb54a8dcd494fa347112e50debdd92c43f87694ce256845c414e17
@@ -125,5 +126,10 @@ pkgname = linux-cachyos-eac-nvidia-580xx
 
 pkgname = linux-cachyos-eac-r8125
 	pkgdesc = r8125 modules for the linux-cachyos-eac kernel
+	license = GPL-2.0-only
+	depends = linux-cachyos-eac=7.3.7-2
+
+pkgname = linux-cachyos-eac-linuwu-sense
+	pkgdesc = linuwu_sense (Acer Nitro/Predator WMI) module for the linux-cachyos-eac kernel
 	license = GPL-2.0-only
 	depends = linux-cachyos-eac=7.3.7-2
