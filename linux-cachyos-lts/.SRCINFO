@@ -1,7 +1,7 @@
 pkgbase = linux-cachyos-lts
 	pkgdesc = Linux EEVDF + Cachy Sauce Kernel by CachyOS with other patches and improvements - Long Term Service
-	pkgver = 6.18.66
-	pkgrel = 2
+	pkgver = 6.18.67
+	pkgrel = 1
 	url = https://github.com/CachyOS/linux-cachyos
 	arch = x86_64
 	license = GPL-2.0-only
@@ -27,12 +27,12 @@ pkgbase = linux-cachyos-lts
 	options = !strip
 	options = !debug
 	options = !lto
-	source = https://github.com/CachyOS/linux/releases/download/cachyos-6.18.66-1/cachyos-6.18.66-1.tar.gz
-	source = https://github.com/CachyOS/linux/releases/download/cachyos-6.18.66-1/cachyos-6.18.66-1.tar.gz.asc
+	source = https://github.com/CachyOS/linux/releases/download/cachyos-6.18.67-1/cachyos-6.18.67-1.tar.gz
+	source = https://github.com/CachyOS/linux/releases/download/cachyos-6.18.67-1/cachyos-6.18.67-1.tar.gz.asc
 	source = config
 	validpgpkeys = E18447AC260021D31F3FF6C4C8A2A4774B8B63C4
 	validpgpkeys = E8B9AA39F054E30E8290D492C3C4820857F654FE
-	b2sums = 381d6eb31d3a7148c438cfce85043ed0a9ea2c38a68ac8a84460960000ff31d5ba4eee57836a0c0120b0937dfa22d86b5e837b08c76b504495487567653251da
+	b2sums = aefd09db1ab7c5703a3bb7c8ea23864761858bc2ae1e0399f138cbf585b6cdf63f3b0480524e056df2a26ded60bf7c8d135c7da694fa539566bf86fc2fcde11d
 	b2sums = SKIP
 	b2sums = 8376a3390a7651faee8a82915ac3554019f3d24460aaaaa3aa3426ad31b82e3e40c3f202d0422646c01b3e243ded856b97603b3206f7a2572c00f676716346fb
 
