@@ -133,6 +133,13 @@
 # and MMIO registers of the NIC, which lockdown is meant to prevent
 : "${_build_r8125:=yes}"
 
+# Builds the Broadcom wl module (802.11 Linux STA driver) and package it into its own package
+# Replaces requirement for broadcom-wl-dkms, which cannot load in the EAC boot.
+# wl is the only driver for BCM4360 and BCM4352 cards
+# The wireless code is a prebuilt binary blob without ENDBR, so Intel 11th gen
+# and newer CPUs with IBT need ibt=off on the kernel command line
+: "${_build_broadcom_wl:=yes}"
+
 # Build a debug package with non-stripped vmlinux
 : "${_build_debug:=no}"
 
@@ -141,7 +148,7 @@
 # Forces lockdown integrity mode, disables hibernation, enables the IOMMU on
 # Intel and AMD and enforces module signatures.
 # Out-of-tree modules have to be built from this PKGBUILD (see _build_nvidia_open,
-# _build_nvidia_580xx and _build_r8125),
+# _build_nvidia_580xx, _build_r8125 and _build_broadcom_wl),
 # DKMS modules will not load.
 # The EAC boot entry has to set these on the kernel command line, EAC checks
 # the measured command line for them:
@@ -255,6 +262,7 @@ _nv_pkg="NVIDIA-Linux-x86_64-${_nv_ver}"
 _nv_open_pkg="NVIDIA-kernel-module-source-${_nv_ver}"
 _nv_580xx_ver=580.196.07
 _nv_580xx_pkg="NVIDIA-Linux-x86_64-${_nv_580xx_ver}"
+_broadcom_wl_ver=6.30.223.271
 source=(
     "https://github.com/CachyOS/linux/releases/download/${_srcname}/${_srcname}.tar.gz"{,.asc}
     "config"
@@ -338,6 +346,15 @@ if [ "$_build_r8125" = "yes" ]; then
              "${_patchsource}/misc/r8125/0001-Remove-rtltool.patch")
 fi
 
+if [ "$_build_broadcom_wl" = "yes" ]; then
+    makedepends+=(git)
+    # Kernel compat patches from the Arch broadcom-wl-dkms packaging
+    source+=("git+https://gitlab.archlinux.org/archlinux/packaging/packages/broadcom-wl-dkms.git#commit=281691ac02202a165ab2e4d9257867e13bc8bb0c"
+             "broadcom-wl-${_broadcom_wl_ver}.tar.gz::https://docs.broadcom.com/docs-and-downloads/docs/linux_sta/hybrid-v35_64-nodebug-pcoem-${_broadcom_wl_ver//./_}.tar.gz")
+    # The tarball has no top level directory, it is extracted in prepare()
+    noextract+=("broadcom-wl-${_broadcom_wl_ver}.tar.gz")
+fi
+
 ## List of CachyOS schedulers
 case "$_cpusched" in
     bore|rt-bore|hardened) # CachyOS Scheduler (BORE)
@@ -362,6 +379,23 @@ prepare() {
 
     if [ "$_build_nvidia_580xx" = "yes" ]; then
         sh "${_nv_580xx_pkg}.run" --extract-only
+    fi
+
+    if [ "$_build_broadcom_wl" = "yes" ]; then
+        rm -rf broadcom-wl
+        mkdir broadcom-wl
+        bsdtar -xf "broadcom-wl-${_broadcom_wl_ver}.tar.gz" -C broadcom-wl
+
+        local wl_patch
+        for wl_patch in broadcom-wl-dkms/*.patch; do
+            echo "Applying patch ${wl_patch##*/}..."
+            patch -Np1 --no-backup-if-mismatch -d broadcom-wl < "$wl_patch"
+        done
+
+        # Name the interface wlan* instead of eth*
+        sed -i -e '/BRCM_WLAN_IFNAME/s/eth/wlan/' broadcom-wl/src/wl/sys/wl_linux.c
+        # Skip the gcc version probe, it does not understand clang
+        sed -i -e '/GE_49 :=/s|:= .*|:= 1|' broadcom-wl/Makefile
     fi
 
     cd "$_srcname"
@@ -723,6 +757,12 @@ build() {
         make "${BUILD_FLAGS[@]}" KERNELDIR="$srcdir/$_srcname" modules
     fi
 
+    if [ "$_build_broadcom_wl" = "yes" ]; then
+        cd "${srcdir}/broadcom-wl"
+        # Kbuild is called directly, the upstream all target drops BUILD_FLAGS
+        KBUILD_NOPEDANTIC=1 make "${BUILD_FLAGS[@]}" -C "$srcdir/$_srcname" M="$PWD" modules
+    fi
+
 }
 
 _package() {
@@ -974,6 +1014,26 @@ _package-r8125() {
     echo "install r8169 /usr/bin/modprobe r8125 || /usr/bin/modprobe --ignore-install r8169" > "${pkgdir}/usr/lib/modprobe.d/${pkgname}.conf"
 }
 
+_package-broadcom-wl() {
+    pkgdesc="Broadcom 802.11 Linux STA wireless module for the $pkgbase kernel"
+    depends=("$pkgbase=$_kernver")
+    license=('custom')
+
+    cd "$_srcname"
+    local modulesdir="$pkgdir/usr/lib/modules/$(<version)/extramodules"
+
+    cd "${srcdir}/broadcom-wl"
+    install -dm755 "${modulesdir}"
+    install -m644 wl.ko "${modulesdir}"
+    install -Dm644 lib/LICENSE.txt "$pkgdir/usr/share/licenses/${pkgname}/LICENSE"
+
+    _sign_modules "${modulesdir}"
+    find "$pkgdir" -name '*.ko' -exec zstd --rm -19 -T0 {} +
+
+    # Blacklist b43, bcma, brcmsmac and friends so that wl binds the card
+    install -Dm644 "${srcdir}/broadcom-wl-dkms/broadcom-wl-dkms.conf" "${pkgdir}/usr/lib/modprobe.d/${pkgname}.conf"
+}
+
 pkgname=("$pkgbase")
 [ "$_build_debug" = "yes" ] && pkgname+=("$pkgbase-dbg")
 pkgname+=("$pkgbase-headers")
@@ -981,6 +1041,7 @@ pkgname+=("$pkgbase-headers")
 [ "$_build_nvidia_open" = "yes" ] && pkgname+=("$pkgbase-nvidia-open")
 [ "$_build_nvidia_580xx" = "yes" ] && pkgname+=("$pkgbase-nvidia-580xx")
 [ "$_build_r8125" = "yes" ] && pkgname+=("$pkgbase-r8125")
+[ "$_build_broadcom_wl" = "yes" ] && pkgname+=("$pkgbase-broadcom-wl")
 for _p in "${pkgname[@]}"; do
     eval "package_$_p() {
     $(declare -f "_package${_p#$pkgbase}")
@@ -1000,4 +1061,6 @@ b2sums=('2c4431a2b5033832bb934845977ee8a6355228b41527fd70e0c3dc51453344c639710f2
         '05a3cc4954a37897d08e93e8ea1726fc395a12cfb1509f09560bdcf0ae14ed4ca518fda566a618c92db0fb6573e3ed7d02172dd76a3b145982060e060525365b'
         'e07c8366bb0c8aece1f917d60719fb365e30d5bf652abcb6bc319a08093b172f717c593f8ee108bdce951de8b4800ea4a01f9525df01e5082990327ca58f2f11'
         '150f8afcf4fc62b5078ecd29c56debe561ec7294525e187b6102a6b2fa98c4aaee9df4e9ae8e62805f4dfc149266e568fc226cd0bfcb2bec5072f980a478ca07'
-        '9fc1c5b6a1ebc8ef1f3ae67beae3b1f3d19aae3775486659ef55574de77db5026a9c0832c137f30292609c98178458bc00e1a976993f1dd7075a0e163ab03c91')
+        '9fc1c5b6a1ebc8ef1f3ae67beae3b1f3d19aae3775486659ef55574de77db5026a9c0832c137f30292609c98178458bc00e1a976993f1dd7075a0e163ab03c91'
+        'SKIP'
+        'e9d01c1a1a63c07f720e3ee53ee3ef634ab12694135300cb0ce47ade0e9e0084967a0b6df64d983e8184240eb3defb128f650bddb7727e901d50315307f3398a')
