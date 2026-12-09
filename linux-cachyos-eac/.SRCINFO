@@ -44,6 +44,7 @@ pkgbase = linux-cachyos-eac
 	source = https://raw.githubusercontent.com/cachyos/kernel-patches/master/7.3/misc/nvidia-580xx/0001-Enable-atomic-kernel-modesetting-by-default.patch
 	source = https://raw.githubusercontent.com/cachyos/kernel-patches/master/7.3/misc/nvidia-580xx/0002-fix-hw-cursor-kde.patch
 	source = git+https://github.com/aravance/r8125.git#commit=7ae458895545f023fc27d8f3d1385e21b6b581cf
+	source = git+https://github.com/frankcrawford/it87.git#commit=e4acfda0b104f63d92868ec628775923b1ad9da8
 	source = https://raw.githubusercontent.com/cachyos/kernel-patches/master/7.3/misc/r8125/0001-Remove-rtltool.patch
 	validpgpkeys = E18447AC260021D31F3FF6C4C8A2A4774B8B63C4
 	validpgpkeys = E8B9AA39F054E30E8290D492C3C4820857F654FE
@@ -60,6 +61,7 @@ pkgbase = linux-cachyos-eac
 	b2sums = e07c8366bb0c8aece1f917d60719fb365e30d5bf652abcb6bc319a08093b172f717c593f8ee108bdce951de8b4800ea4a01f9525df01e5082990327ca58f2f11
 	b2sums = 150f8afcf4fc62b5078ecd29c56debe561ec7294525e187b6102a6b2fa98c4aaee9df4e9ae8e62805f4dfc149266e568fc226cd0bfcb2bec5072f980a478ca07
 	b2sums = 9fc1c5b6a1ebc8ef1f3ae67beae3b1f3d19aae3775486659ef55574de77db5026a9c0832c137f30292609c98178458bc00e1a976993f1dd7075a0e163ab03c91
+	b2sums = ed66bb87602b7ef7176bb8372e8b91d921acc6f44c0a164aa1777a7953cb69be4fece51f85a1c615ed2d1b78348167d3e700519dc35e86b64eacc764b3542c9d
 
 pkgname = linux-cachyos-eac
 	pkgdesc = The Linux EEVDF + LTO Cachy Sauce Kernel by CachyOS configured for Easy Anti-Cheat Linux v2 kernel and modules
@@ -124,5 +126,10 @@ pkgname = linux-cachyos-eac-nvidia-580xx
 
 pkgname = linux-cachyos-eac-r8125
 	pkgdesc = r8125 modules for the linux-cachyos-eac kernel
+	license = GPL-2.0-only
+	depends = linux-cachyos-eac=7.3.8-1
+
+pkgname = linux-cachyos-eac-it87
+	pkgdesc = it87 hwmon module (ITE controller) for the linux-cachyos-eac kernel
 	license = GPL-2.0-only
 	depends = linux-cachyos-eac=7.3.8-1
