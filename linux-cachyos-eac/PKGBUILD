@@ -529,6 +529,9 @@ prepare() {
 
     echo "Selecting '$_hugepage' TRANSPARENT_HUGEPAGE config..."
 
+    echo "Enabling AMD Private Color"
+    scripts/config -e AMD_PRIVATE_COLOR
+
     ### Easy Anti-Cheat Linux v2 requirements
     if [ "$_eac" = "yes" ]; then
         echo "Applying Easy Anti-Cheat Linux v2 configuration..."
