@@ -133,6 +133,12 @@
 # and MMIO registers of the NIC, which lockdown is meant to prevent
 : "${_build_r8125:=yes}"
 
+# Builds the nct6687 hwmon module (Nuvoton NCT6687-R, used on most MSI boards)
+# and package it into its own package
+# Replaces requirement for nct6687d-dkms, which cannot load in the EAC boot.
+# The in-tree nct6683 driver only reads these chips, so fan control needs nct6687
+: "${_build_nct6687d:=yes}"
+
 # Build a debug package with non-stripped vmlinux
 : "${_build_debug:=no}"
 
@@ -141,7 +147,7 @@
 # Forces lockdown integrity mode, disables hibernation, enables the IOMMU on
 # Intel and AMD and enforces module signatures.
 # Out-of-tree modules have to be built from this PKGBUILD (see _build_nvidia_open,
-# _build_nvidia_580xx and _build_r8125),
+# _build_nvidia_580xx, _build_r8125 and _build_nct6687d),
 # DKMS modules will not load.
 # The EAC boot entry has to set these on the kernel command line, EAC checks
 # the measured command line for them:
@@ -337,6 +343,11 @@ fi
 if [ "$_build_r8125" = "yes" ]; then
     source+=("git+https://github.com/aravance/r8125.git#commit=7ae458895545f023fc27d8f3d1385e21b6b581cf"
              "${_patchsource}/misc/r8125/0001-Remove-rtltool.patch")
+fi
+
+if [ "$_build_nct6687d" = "yes" ]; then
+    makedepends+=(git)
+    source+=("git+https://github.com/Fred78290/nct6687d.git#commit=3e4861052c5d7931e66b6cb6a6484e733ff8a419")
 fi
 
 ## List of CachyOS schedulers
@@ -724,6 +735,11 @@ build() {
         make "${BUILD_FLAGS[@]}" KERNELDIR="$srcdir/$_srcname" modules
     fi
 
+    if [ "$_build_nct6687d" = "yes" ]; then
+        cd "${srcdir}/nct6687d"
+        make "${BUILD_FLAGS[@]}" KDIR="$srcdir/$_srcname" modules
+    fi
+
 }
 
 _package() {
@@ -975,6 +991,28 @@ _package-r8125() {
     echo "install r8169 /usr/bin/modprobe r8125 || /usr/bin/modprobe --ignore-install r8169" > "${pkgdir}/usr/lib/modprobe.d/${pkgname}.conf"
 }
 
+_package-nct6687d() {
+    pkgdesc="nct6687 hwmon module (Nuvoton NCT6687-R fan control) for the $pkgbase kernel"
+    depends=("$pkgbase=$_kernver")
+    license=('GPL-2.0-only')
+
+    cd "$_srcname"
+    local modulesdir="$pkgdir/usr/lib/modules/$(<version)/extramodules"
+
+    cd "${srcdir}/nct6687d"
+    install -dm755 "${modulesdir}"
+    install -m644 nct6687.ko "${modulesdir}"
+    install -Dt "$pkgdir/usr/share/licenses/${pkgname}" -m644 LICENSE
+
+    _sign_modules "${modulesdir}"
+    find "$pkgdir" -name '*.ko' -exec zstd --rm -19 -T0 {} +
+
+    # Use nct6687 instead of the read-only in-tree nct6683 driver,
+    # fall back to nct6683 on kernels without nct6687
+    install -dm755 "${pkgdir}/usr/lib/modprobe.d"
+    echo "install nct6683 /usr/bin/modprobe nct6687 || /usr/bin/modprobe --ignore-install nct6683" > "${pkgdir}/usr/lib/modprobe.d/${pkgname}.conf"
+}
+
 pkgname=("$pkgbase")
 [ "$_build_debug" = "yes" ] && pkgname+=("$pkgbase-dbg")
 pkgname+=("$pkgbase-headers")
@@ -982,6 +1020,7 @@ pkgname+=("$pkgbase-headers")
 [ "$_build_nvidia_open" = "yes" ] && pkgname+=("$pkgbase-nvidia-open")
 [ "$_build_nvidia_580xx" = "yes" ] && pkgname+=("$pkgbase-nvidia-580xx")
 [ "$_build_r8125" = "yes" ] && pkgname+=("$pkgbase-r8125")
+[ "$_build_nct6687d" = "yes" ] && pkgname+=("$pkgbase-nct6687d")
 for _p in "${pkgname[@]}"; do
     eval "package_$_p() {
     $(declare -f "_package${_p#$pkgbase}")
@@ -1000,5 +1039,7 @@ b2sums=('2c4431a2b5033832bb934845977ee8a6355228b41527fd70e0c3dc51453344c639710f2
         '69315e16040d32ffa922dfbc0a9dc96625ccc42306e1f724cadeb0f597d434a13e7a391e54ea88949c095c4e29a7f9af220b6722711efb4316c0220fab8fc63f'
         '05a3cc4954a37897d08e93e8ea1726fc395a12cfb1509f09560bdcf0ae14ed4ca518fda566a618c92db0fb6573e3ed7d02172dd76a3b145982060e060525365b'
         'e07c8366bb0c8aece1f917d60719fb365e30d5bf652abcb6bc319a08093b172f717c593f8ee108bdce951de8b4800ea4a01f9525df01e5082990327ca58f2f11'
+        'd3d1a8371c8c7a217070d0ce52cd4573459bcdb26aaf32a7cb9206ba2d8610d45fdf23dd17fd338df2040c9e7035af5af71799baf2cdba22a43f285f431d1bd6'
         '150f8afcf4fc62b5078ecd29c56debe561ec7294525e187b6102a6b2fa98c4aaee9df4e9ae8e62805f4dfc149266e568fc226cd0bfcb2bec5072f980a478ca07'
-        '9fc1c5b6a1ebc8ef1f3ae67beae3b1f3d19aae3775486659ef55574de77db5026a9c0832c137f30292609c98178458bc00e1a976993f1dd7075a0e163ab03c91')
+        '9fc1c5b6a1ebc8ef1f3ae67beae3b1f3d19aae3775486659ef55574de77db5026a9c0832c137f30292609c98178458bc00e1a976993f1dd7075a0e163ab03c91'
+        '8c0cad2eb01f5036133825373223b9ec0f42a58590fa36988757907c96d6c56c6f763afc4babb620068ac98046d0ef94293b6ef2287ccba27078ae345e326567')
