@@ -151,12 +151,12 @@ fi
 
 pkgbase="linux-$_pkgsuffix"
 _major=6.18
-_minor=67
+_minor=68
 #_minorc=$((_minor+1))
 #_rcver=rc8
 pkgver=${_major}.${_minor}
 _tagrel=1
-pkgrel=2
+pkgrel=1
 _stable=${_major}.${_minor}
 #_stable=${_major}
 #_stablerc=${_major}-${_rcver}
@@ -204,6 +204,7 @@ source=(
 validpgpkeys=(
   E18447AC260021D31F3FF6C4C8A2A4774B8B63C4  # Eric Naim <dnaim@cachyos.org>
   E8B9AA39F054E30E8290D492C3C4820857F654FE  # Peter Jung <admin@ptr1337.dev>
+  FA8F4EED8E0A3C02E087A18E886DC30D41BCA90F  # Peter Jung <ptr1337@cachyos.org>
 )
 
 # LLVM makedepends
@@ -803,6 +804,6 @@ for _p in "${pkgname[@]}"; do
     }"
 done
 
-b2sums=('aefd09db1ab7c5703a3bb7c8ea23864761858bc2ae1e0399f138cbf585b6cdf63f3b0480524e056df2a26ded60bf7c8d135c7da694fa539566bf86fc2fcde11d'
+b2sums=('25f109ac3cf50017c254c816490c34bcbb003250823b70c35fec340b878d294dc903157f3bc49e9d97138d2b388fd8945e9f45958e97d107f5c2bc9ce62f2f1c'
         'SKIP'
         '8376a3390a7651faee8a82915ac3554019f3d24460aaaaa3aa3426ad31b82e3e40c3f202d0422646c01b3e243ded856b97603b3206f7a2572c00f676716346fb')
