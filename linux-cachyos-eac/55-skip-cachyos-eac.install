@@ -1,0 +1,10 @@
+#!/bin/sh
+[ "$1" = "add" ] || exit 0
+[ "$KERNEL_INSTALL_LAYOUT" = "uki" ] || exit 0
+
+case "$2" in
+    *-cachyos-eac*)
+        echo "Skipping UKI generation for $2"
+        exit 77
+        ;;
+esac
