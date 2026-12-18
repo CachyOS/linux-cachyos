@@ -46,6 +46,7 @@ pkgbase = linux-cachyos-eac
 	source = https://raw.githubusercontent.com/cachyos/kernel-patches/master/7.3/misc/nvidia-580xx/0005-uvm-Guard-bottom-half-queue-flush-on-suspend.patch
 	source = git+https://github.com/aravance/r8125.git#commit=7ae458895545f023fc27d8f3d1385e21b6b581cf
 	source = https://raw.githubusercontent.com/cachyos/kernel-patches/master/7.3/misc/r8125/0001-Remove-rtltool.patch
+	source = git+https://github.com/gotzl/hid-fanatecff.git#commit=426b20fa841d959645ebe8cb2b90f1df1357541d
 	validpgpkeys = E18447AC260021D31F3FF6C4C8A2A4774B8B63C4
 	validpgpkeys = E8B9AA39F054E30E8290D492C3C4820857F654FE
 	validpgpkeys = FA8F4EED8E0A3C02E087A18E886DC30D41BCA90F
@@ -63,6 +64,7 @@ pkgbase = linux-cachyos-eac
 	b2sums = d3d1a8371c8c7a217070d0ce52cd4573459bcdb26aaf32a7cb9206ba2d8610d45fdf23dd17fd338df2040c9e7035af5af71799baf2cdba22a43f285f431d1bd6
 	b2sums = 150f8afcf4fc62b5078ecd29c56debe561ec7294525e187b6102a6b2fa98c4aaee9df4e9ae8e62805f4dfc149266e568fc226cd0bfcb2bec5072f980a478ca07
 	b2sums = 9fc1c5b6a1ebc8ef1f3ae67beae3b1f3d19aae3775486659ef55574de77db5026a9c0832c137f30292609c98178458bc00e1a976993f1dd7075a0e163ab03c91
+	b2sums = 261c34b2fae6c6369587aa35a23e6e47e780548bced5e734d44b4e62c31567cf2fb8fc6b66147fb0f4f0b74efa5345ad5a8e593c046a48615fae102ddd1b37bf
 
 pkgname = linux-cachyos-eac
 	pkgdesc = The Linux EEVDF + LTO Cachy Sauce Kernel by CachyOS configured for Easy Anti-Cheat Linux v2 kernel and modules
@@ -129,3 +131,9 @@ pkgname = linux-cachyos-eac-r8125
 	pkgdesc = r8125 modules for the linux-cachyos-eac kernel
 	license = GPL-2.0-only
 	depends = linux-cachyos-eac=7.3.9-1
+
+pkgname = linux-cachyos-eac-hid-fanatecff
+	pkgdesc = hid-fanatecff module for Fanatec wheel bases and pedals for the linux-cachyos-eac kernel
+	license = GPL-2.0-only
+	depends = linux-cachyos-eac=7.3.9-1
+	optdepends = joyutils: remove deadzone and fuzz from the wheel axes via the udev rules
