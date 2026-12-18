@@ -1,7 +1,7 @@
 pkgbase = linux-cachyos-eac
 	pkgdesc = Linux EEVDF + LTO Cachy Sauce Kernel by CachyOS configured for Easy Anti-Cheat Linux v2
 	pkgver = 7.3.9
-	pkgrel = 1
+	pkgrel = 2
 	url = https://github.com/CachyOS/linux-cachyos
 	arch = x86_64
 	license = GPL-2.0-only
@@ -40,6 +40,7 @@ pkgbase = linux-cachyos-eac
 	source = https://download.nvidia.com/XFree86/NVIDIA-kernel-module-source/NVIDIA-kernel-module-source-620.85.02.tar.xz
 	source = https://raw.githubusercontent.com/cachyos/kernel-patches/master/7.3/misc/nvidia/0001-fix-dsc-correct-RC-parameter-tables-to-match-VESA-DS.patch
 	source = https://raw.githubusercontent.com/cachyos/kernel-patches/master/7.3/misc/nvidia/0002-fix-dp-add-Bigscreen-Beyond-VR-headset-to-WAR-databa.patch
+	source = https://raw.githubusercontent.com/cachyos/kernel-patches/master/7.3/misc/nvidia/0006-fix-rmapi-insert-DMA-mapping-before-DevMemoryTable-e.patch
 	source = https://us.download.nvidia.com/XFree86/Linux-x86_64/580.196.11/NVIDIA-Linux-x86_64-580.196.11.run
 	source = https://raw.githubusercontent.com/cachyos/kernel-patches/master/7.3/misc/nvidia-580xx/0001-Enable-atomic-kernel-modesetting-by-default.patch
 	source = https://raw.githubusercontent.com/cachyos/kernel-patches/master/7.3/misc/nvidia-580xx/0002-fix-hw-cursor-kde.patch
@@ -57,6 +58,7 @@ pkgbase = linux-cachyos-eac
 	b2sums = 485afc639ad2ea8d28c31e3aed68377789d312cbc62dd0ded2a10bde92767c34bc9c0cddd129b16f28a2035464290fc20f9b0790e002cb65fe851db95c958a2c
 	b2sums = 43386fb36a975bd5215d477bd2e11d91adbdc20393b9898788ee5734834aaeb6af83e8e493a0d20f6bd7fd6ecbff124f7877ede44c3beafb007b9c7effa44fe6
 	b2sums = 8106fe252012ca17f32c56877a98e047befe15c71adc0e6c97927760e08bfe7f78a8b71721470564514328c470f26345ec81796bd9dedd47a6c330d57205fae8
+	b2sums = a4f5321f838f380fb2c53be2c3a0f7f62ae82c21a3657e2c8124f48a31dae3426d5a66cdfc2ed9f71cae232bebb37029aa29b75fe4f34b217ec30cc092706158
 	b2sums = 20cd1b28cb0cd0bc2c1c63e40a9721140a23c4f6adc0a303f9c6c89606c2fed26ac29f4b3023732ca050a54386894bb59a799e76971674ccc018070bd489559f
 	b2sums = 05a3cc4954a37897d08e93e8ea1726fc395a12cfb1509f09560bdcf0ae14ed4ca518fda566a618c92db0fb6573e3ed7d02172dd76a3b145982060e060525365b
 	b2sums = e07c8366bb0c8aece1f917d60719fb365e30d5bf652abcb6bc319a08093b172f717c593f8ee108bdce951de8b4800ea4a01f9525df01e5082990327ca58f2f11
@@ -103,13 +105,13 @@ pkgname = linux-cachyos-eac-zfs
 	pkgdesc = zfs module for the Linux EEVDF + LTO Cachy Sauce Kernel by CachyOS configured for Easy Anti-Cheat Linux v2 kernel
 	license = CDDL
 	depends = pahole
-	depends = linux-cachyos-eac=7.3.9-1
+	depends = linux-cachyos-eac=7.3.9-2
 	provides = ZFS-MODULE
 
 pkgname = linux-cachyos-eac-nvidia-open
 	pkgdesc = nvidia open modules of 620.85.02 driver for the linux-cachyos-eac kernel
 	license = MIT AND GPL-2.0-only
-	depends = linux-cachyos-eac=7.3.9-1
+	depends = linux-cachyos-eac=7.3.9-2
 	depends = nvidia-utils=620.85.02
 	depends = libglvnd
 	provides = NVIDIA-MODULE
@@ -119,7 +121,7 @@ pkgname = linux-cachyos-eac-nvidia-open
 pkgname = linux-cachyos-eac-nvidia-580xx
 	pkgdesc = nvidia module of 580.196.11 driver for the linux-cachyos-eac kernel
 	license = custom
-	depends = linux-cachyos-eac=7.3.9-1
+	depends = linux-cachyos-eac=7.3.9-2
 	depends = nvidia-580xx-utils=580.196.11
 	depends = libglvnd
 	provides = NVIDIA-MODULE
@@ -128,4 +130,4 @@ pkgname = linux-cachyos-eac-nvidia-580xx
 pkgname = linux-cachyos-eac-r8125
 	pkgdesc = r8125 modules for the linux-cachyos-eac kernel
 	license = GPL-2.0-only
-	depends = linux-cachyos-eac=7.3.9-1
+	depends = linux-cachyos-eac=7.3.9-2
