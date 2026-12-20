@@ -156,12 +156,12 @@ fi
 
 pkgbase="linux-$_pkgsuffix"
 _major=7.3
-_minor=9
+_minor=10
 #_minorc=$((_minor+1))
 #_rcver=rc8
 pkgver=${_major}.${_minor}
 _tagrel=1
-pkgrel=2
+pkgrel=1
 #_stable=${_major}.${_minor}
 _stable=${_major}
 #_stablerc=${_major}-${_rcver}
@@ -806,8 +806,8 @@ for _p in "${pkgname[@]}"; do
     }"
 done
 
-b2sums=('dd6d5bf09ed0edafd56b8a4421aa9c431e3d169bb3701ad377240edc674ae49b3a92df396a3a2f4b791fbafb6391aeb62f488054285e7910d0c93e75531e214d'
+b2sums=('2b3b4456bee9b7d19fc05727e32f87cdd0fc2a13bea7101ada416947a0e44ecf7d1c5ce1034fce02a51555178cc70ea61c37949e1f5f32c75b1fefc5542fdc14'
         'SKIP'
         'e6fc382da6b317f14b0ffe1e22e120ea8c9efa03a95ee58360765629b7b81f89e98f04349134232215ae0ff8aa10c2200a7551a3c3aeb1e5d1fb1e4c5673f0e9'
-        '3470b597d98b365656f3685dfed5dc37c0ecfea68c248659e0f95f467fb8302df7c30ee58efcedbadb820743407cec04740a68736700de1ac9074cc050287135'
-        '2d9ccf5217efa1b67e8cfbc4eb0b2f444f768adec03dbfea504f7b30cee87fc8acc74a24e526a0444ca0df0fb9b44ed5ba6638add07dd3e4e425487de2c2486b')
+        '45179f212a3d229db3c6552d3141d153b3548c347891f011fb8ecbcb172c831e577d2e3f4f5b00aaede8a92fceba143185f09ebf5a3cb29a9c7678f98b526f62'
+        'ba1508701873c77b88ae6b40656daef76bd8b1177b2deb5acdf8c1bdde1f07b7ffc50754a995514a06b1a55c0af98297a7fa05830cee918e01bc1c909e551e4c')
