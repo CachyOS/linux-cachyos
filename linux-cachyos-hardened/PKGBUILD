@@ -155,8 +155,8 @@ else
 fi
 
 pkgbase="linux-$_pkgsuffix"
-_major=7.3
-_minor=10
+_major=7.4
+_minor=0
 #_minorc=$((_minor+1))
 #_rcver=rc8
 pkgver=${_major}.${_minor}
@@ -245,6 +245,7 @@ if [ "$_build_nvidia_580xx" = "yes" ]; then
     source+=("https://us.download.nvidia.com/XFree86/Linux-x86_64/${_nv_580xx_ver}/${_nv_580xx_pkg}.run"
              "${_patchsource}/misc/nvidia-580xx/0001-Enable-atomic-kernel-modesetting-by-default.patch"
              "${_patchsource}/misc/nvidia-580xx/0002-fix-hw-cursor-kde.patch"
+             "${_patchsource}/misc/nvidia-580xx/0003-Fix-build-on-Linux-7.4.patch"
              "${_patchsource}/misc/nvidia-580xx/0005-uvm-Guard-bottom-half-queue-flush-on-suspend.patch")
 fi
 
@@ -348,11 +349,6 @@ prepare() {
     esac
 
     echo "Selecting '$_use_llvm_lto' LLVM level..."
-
-    echo "Enabling QR Code Panic"
-    scripts/config --set-str DRM_PANIC_SCREEN qr_code -e DRM_PANIC_SCREEN_QR_CODE \
-        --set-str DRM_PANIC_SCREEN_QR_CODE_URL https://panic.archlinux.org/panic_report# \
-        --set-val CONFIG_DRM_PANIC_SCREEN_QR_VERSION 40
 
     ### Select tick rate
     case "$_HZ_ticks" in
@@ -799,8 +795,8 @@ for _p in "${pkgname[@]}"; do
     }"
 done
 
-b2sums=('2b3b4456bee9b7d19fc05727e32f87cdd0fc2a13bea7101ada416947a0e44ecf7d1c5ce1034fce02a51555178cc70ea61c37949e1f5f32c75b1fefc5542fdc14'
+b2sums=('PENDING'
         'SKIP'
-        'a037870de32fe2c4cb68a1a1ec8609bc8edfe049a9bd90337a7b2235d37994dacb5cf82928ce194d8d370b87728f0f715dca99387afeb22fcf723f5511211fa4'
-        '25aa25aca4b24d601e24762c4ff79acde596605075e61b704bb5908b1e949e4adf0c80debc08db1a9ab2dae365fba521fa6e4fd89f4027a6783826c51a7dffd4'
-        'df724d565e26a78cf16ac9ce9f39f164f3964147bcc5a20de60b22d9eefeb1dc4a3703a73e36635f8037be073dbb79769b5a664f0214e558dc342f852c75a7f2')
+        '4ce386303ac343dfda93e336447c6b80fe39c6f1bccfc6068f0b91487020ce94b2f4ca4d9240ae7e2be17a0279492c0594339496df4d7bf306a56cb0a7577665'
+        'a6c9f3dc181698d64a46ecc024aa1e0373b544b54690206595becace63f601ee01865ec0e4c55a435a22ebfd10b040bd33a3d7bcf2c0c24cafee72627c839fcb'
+        '1bd7043eeaacb26089f24429495bd4a335ddb73da34a508344fa591c4adb164972d310bdbdc86ae4fe0df29f4779e757a6037119fe4298e5645de8021acc98fb')
