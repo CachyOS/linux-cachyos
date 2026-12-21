@@ -59,6 +59,8 @@ jobs:
       env:
         _build_zfs: yes
         _build_nvidia_open: yes
+        _build_nvidia_580xx: yes
+        _build_r8125: yes
         _use_llvm_lto: ${{ matrix.toolchain == 'gcc' && 'none' || 'thin' }}
       run: |
           cd "linux-cachyos"
