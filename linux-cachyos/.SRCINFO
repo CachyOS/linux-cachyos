@@ -1,6 +1,6 @@
 pkgbase = linux-cachyos
 	pkgdesc = Linux EEVDF + LTO + AutoFDO Cachy Sauce Kernel by CachyOS with other patches and improvements.
-	pkgver = 7.3.10
+	pkgver = 7.4.0
 	pkgrel = 1
 	url = https://github.com/CachyOS/linux-cachyos
 	arch = x86_64
@@ -31,17 +31,17 @@ pkgbase = linux-cachyos
 	options = !strip
 	options = !debug
 	options = !lto
-	source = https://github.com/CachyOS/linux/releases/download/cachyos-7.3.10-1/cachyos-7.3.10-1.tar.gz
-	source = https://github.com/CachyOS/linux/releases/download/cachyos-7.3.10-1/cachyos-7.3.10-1.tar.gz.asc
+	source = https://github.com/CachyOS/linux/releases/download/cachyos-7.4.0-1/cachyos-7.4.0-1.tar.gz
+	source = https://github.com/CachyOS/linux/releases/download/cachyos-7.4.0-1/cachyos-7.4.0-1.tar.gz.asc
 	source = config
-	source = https://raw.githubusercontent.com/cachyos/kernel-patches/master/7.3/misc/dkms-clang.patch
+	source = https://raw.githubusercontent.com/cachyos/kernel-patches/master/7.4/misc/dkms-clang.patch
 	validpgpkeys = E18447AC260021D31F3FF6C4C8A2A4774B8B63C4
 	validpgpkeys = E8B9AA39F054E30E8290D492C3C4820857F654FE
 	validpgpkeys = FA8F4EED8E0A3C02E087A18E886DC30D41BCA90F
-	b2sums = 2b3b4456bee9b7d19fc05727e32f87cdd0fc2a13bea7101ada416947a0e44ecf7d1c5ce1034fce02a51555178cc70ea61c37949e1f5f32c75b1fefc5542fdc14
+	b2sums = e8d03173e177b8312c00eb676f970031a40613b9fa3ba6142573b6e7b244ced3f8af4bc9521f274c99c90d68c3e7db9c4f2c2997ba2703fd27c828582341001a
 	b2sums = SKIP
-	b2sums = e6fc382da6b317f14b0ffe1e22e120ea8c9efa03a95ee58360765629b7b81f89e98f04349134232215ae0ff8aa10c2200a7551a3c3aeb1e5d1fb1e4c5673f0e9
-	b2sums = c992567bd7dd8553432be496ffa1c17e2f5ebe9c7edb51945cf977e1b742dd6517c210d8843bb82744ca705efd07f8027cd7dde41b50215ebd707a34aa81462e
+	b2sums = 8c3d46ba9f6b83ca27a796374841254f02bd4600f58a78a9a07b88719996c3e546569cebab39611fc438ddb844aa54aa8968aed471acfa3530ae7c5eee19eea5
+	b2sums = cb10d76ed978235db2f7db2de8a239331cf0b1bbf0482d32a5037e3602d6f9fb10a582a719ea49d53b7c15ff465e0f1a0594e61f3b235508336c67aa13f12bb4
 
 pkgname = linux-cachyos
 	pkgdesc = The Linux EEVDF + LTO + AutoFDO Cachy Sauce Kernel by CachyOS with other patches and improvements. kernel and modules
@@ -59,7 +59,7 @@ pkgname = linux-cachyos
 	provides = NTSYNC-MODULE
 	provides = VHBA-MODULE
 	provides = ADIOS-MODULE
-	provides = linux-cachyos-lto=7.3.10-1
+	provides = linux-cachyos-lto=7.4.0-1
 	replaces = linux-cachyos-lto
 
 pkgname = linux-cachyos-headers
@@ -79,5 +79,5 @@ pkgname = linux-cachyos-headers
 	depends = lld
 	depends = pahole>=1:1.32-2
 	provides = LINUX-HEADERS
-	provides = linux-cachyos-lto-headers=7.3.10-1
+	provides = linux-cachyos-lto-headers=7.4.0-1
 	replaces = linux-cachyos-lto-headers

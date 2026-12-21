@@ -155,8 +155,8 @@ else
 fi
 
 pkgbase="linux-$_pkgsuffix"
-_major=7.3
-_minor=10
+_major=7.4
+_minor=0
 #_minorc=$((_minor+1))
 #_rcver=rc8
 pkgver=${_major}.${_minor}
@@ -245,6 +245,7 @@ if [ "$_build_nvidia_580xx" = "yes" ]; then
     source+=("https://us.download.nvidia.com/XFree86/Linux-x86_64/${_nv_580xx_ver}/${_nv_580xx_pkg}.run"
              "${_patchsource}/misc/nvidia-580xx/0001-Enable-atomic-kernel-modesetting-by-default.patch"
              "${_patchsource}/misc/nvidia-580xx/0002-fix-hw-cursor-kde.patch"
+             "${_patchsource}/misc/nvidia-580xx/0003-Fix-build-on-Linux-7.4.patch"
              "${_patchsource}/misc/nvidia-580xx/0005-uvm-Guard-bottom-half-queue-flush-on-suspend.patch")
 fi
 
@@ -348,11 +349,6 @@ prepare() {
     esac
 
     echo "Selecting '$_use_llvm_lto' LLVM level..."
-
-    echo "Enabling QR Code Panic"
-    scripts/config --set-str DRM_PANIC_SCREEN qr_code -e DRM_PANIC_SCREEN_QR_CODE \
-        --set-str DRM_PANIC_SCREEN_QR_CODE_URL https://panic.archlinux.org/panic_report# \
-        --set-val CONFIG_DRM_PANIC_SCREEN_QR_VERSION 40
 
     ### Select tick rate
     case "$_HZ_ticks" in
@@ -803,7 +799,7 @@ for _p in "${pkgname[@]}"; do
     }"
 done
 
-b2sums=('2b3b4456bee9b7d19fc05727e32f87cdd0fc2a13bea7101ada416947a0e44ecf7d1c5ce1034fce02a51555178cc70ea61c37949e1f5f32c75b1fefc5542fdc14'
+b2sums=('e8d03173e177b8312c00eb676f970031a40613b9fa3ba6142573b6e7b244ced3f8af4bc9521f274c99c90d68c3e7db9c4f2c2997ba2703fd27c828582341001a'
         'SKIP'
-        'e6fc382da6b317f14b0ffe1e22e120ea8c9efa03a95ee58360765629b7b81f89e98f04349134232215ae0ff8aa10c2200a7551a3c3aeb1e5d1fb1e4c5673f0e9'
-        'f040e882bca8d5170b426964a17ae37062289288c7ff13fd935c9592a01d147b94148d776eb464f8c9caff225d44f70269c613e062620f83230a2a01c5a113ca')
+        '8c3d46ba9f6b83ca27a796374841254f02bd4600f58a78a9a07b88719996c3e546569cebab39611fc438ddb844aa54aa8968aed471acfa3530ae7c5eee19eea5'
+        '487334443a6b8d31b02149e980350f49383f2b4039dd1a6cafd41f17bf4cab5abcdbe629fba5469ded289d852eb194a6f5d46f87f1e90331c93b8f81dc5505aa')
