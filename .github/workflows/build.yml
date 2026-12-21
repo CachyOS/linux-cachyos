@@ -16,7 +16,8 @@ jobs:
       matrix:
         toolchain: [gcc, clang]
 
-    runs-on: ubuntu-latest
+    # Set CI_RUNNER=cachyos-actionserver to use the self-hosted runners.
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     container: archlinux:base-devel
     steps:
     - name: Checkout
