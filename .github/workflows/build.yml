@@ -18,22 +18,15 @@ jobs:
 
     # Set CI_RUNNER=cachyos-actionserver to use the self-hosted runners.
     runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
-    container: archlinux:base-devel
+    container: cachyos/cachyos:latest
     steps:
     - name: Checkout
       uses: actions/checkout@v4
     - name: Setup build environment
       run: |
-          # Use CachyOS repository
-          cat << 'EOF' >> /etc/pacman.conf
-          [cachyos]
-          Server = https://mirror.cachyos.org/repo/x86_64/cachyos
-          EOF
-
-          pacman-key --init
-          pacman-key --recv-keys F3B607488DB35A47 --keyserver keyserver.ubuntu.com
-          pacman-key --lsign-key F3B607488DB35A47
-          pacman -Syu --noconfirm --needed ccache
+          # Pacman cannot isolate hook and scriptlet networking inside Docker.
+          sed -i '/^\[options\]/a DisableSandboxNetwork' /etc/pacman.conf
+          pacman -Syu --noconfirm --needed base-devel ccache
 
           # Setup builder user
           useradd builder -m
