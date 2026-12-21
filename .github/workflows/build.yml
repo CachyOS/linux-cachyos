@@ -42,6 +42,10 @@ jobs:
           # Setup ccache
           sed -i 's|!ccache|ccache|' /etc/makepkg.conf
           sudo -u builder mkdir -p ${{ env.CCACHE_DIR }}
+    - name: Import kernel signing keys
+      run: |
+          awk '$1 == "validpgpkeys" { print $3 }' linux-cachyos/.SRCINFO |
+            xargs sudo -H -u builder gpg --batch --keyserver hkps://keyserver.ubuntu.com --recv-keys
     - name: Setup ccache
       id: cache
       uses: actions/cache@v4
