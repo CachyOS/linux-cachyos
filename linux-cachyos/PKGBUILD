@@ -274,7 +274,10 @@ if [ "$_build_nvidia_580xx" = "yes" ]; then
 fi
 
 if [[ $_autofdo = yes || $_propeller = yes ]] && ! _is_lto_kernel; then
-    _die "AutoFDO and Propeller require a Clang build. Set _use_llvm_lto=thin."
+    warning "AutoFDO and Propeller require a Clang build. Disabling them for this GCC build."
+    _autofdo=no
+    _propeller=no
+    _propeller_profiles=no
 fi
 
 # Keep the selected profiles in source so makepkg verifies their checksums.
