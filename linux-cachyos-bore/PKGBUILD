@@ -345,6 +345,9 @@ prepare() {
 
     echo "Selecting '$_use_llvm_lto' LLVM level..."
 
+    echo "Building NVMe and XFS into kernel..."
+    scripts/config -e BLK_DEV_NVME -e XFS_FS
+
     ### Select tick rate
     case "$_HZ_ticks" in
         100|250|500|600|750|1000)
