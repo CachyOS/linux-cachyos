@@ -155,8 +155,8 @@ _minor=0
 #_minorc=$((_minor+1))
 #_rcver=rc8
 pkgver=${_major}.${_minor}
-_tagrel=1
-pkgrel=1
+_tagrel=3
+pkgrel=3
 _srcname=cachyos-${_major}.${_minor}-${_tagrel}
 pkgdesc='Linux BORE + Cachy Sauce scheduler Kernel by CachyOS with other patches and improvements'
 _kernver="$pkgver-$pkgrel"
@@ -205,9 +205,7 @@ validpgpkeys=(
 
 # LLVM makedepends
 if _is_lto_kernel; then
-    # pahole needs the --lang_exclude fix for merged LTO CUs to generate
-    # BTF for Rust modules
-    makedepends+=(clang llvm lld 'pahole>=1:1.32-2')
+    makedepends+=(clang llvm lld)
     source+=("${_patchsource}/misc/dkms-clang.patch")
     BUILD_FLAGS=(
         CC=clang
@@ -775,7 +773,7 @@ for _p in "${pkgname[@]}"; do
     }"
 done
 
-b2sums=('e8d03173e177b8312c00eb676f970031a40613b9fa3ba6142573b6e7b244ced3f8af4bc9521f274c99c90d68c3e7db9c4f2c2997ba2703fd27c828582341001a'
+b2sums=('1c1fd757e0d0167a1e81e61e70db7164afa653f4cf965f9c1f379c4b06312659bdd95b1d85e0643b5dc67b72607025f640d62d5191245490b1fe1f5eb5bef188'
         'SKIP'
         '8c3d46ba9f6b83ca27a796374841254f02bd4600f58a78a9a07b88719996c3e546569cebab39611fc438ddb844aa54aa8968aed471acfa3530ae7c5eee19eea5'
         'a6c9f3dc181698d64a46ecc024aa1e0373b544b54690206595becace63f601ee01865ec0e4c55a435a22ebfd10b040bd33a3d7bcf2c0c24cafee72627c839fcb')

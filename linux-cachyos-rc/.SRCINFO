@@ -27,7 +27,6 @@ pkgbase = linux-cachyos-rc
 	makedepends = clang
 	makedepends = llvm
 	makedepends = lld
-	makedepends = pahole>=1:1.32-2
 	options = !strip
 	options = !debug
 	options = !lto
@@ -75,5 +74,4 @@ pkgname = linux-cachyos-rc-headers
 	depends = clang
 	depends = llvm
 	depends = lld
-	depends = pahole>=1:1.32-2
 	provides = LINUX-HEADERS
