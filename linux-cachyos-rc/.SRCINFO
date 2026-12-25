@@ -1,7 +1,7 @@
 pkgbase = linux-cachyos-rc
 	pkgdesc = Linux Clang ThinLTO + AutoFDO + Cachy Sauce Kernel by CachyOS with other patches and improvements - Release Candidate
 	pkgver = 7.4.rc7
-	pkgrel = 1
+	pkgrel = 2
 	url = https://github.com/CachyOS/linux-cachyos
 	arch = x86_64
 	license = GPL-2.0-only
@@ -27,7 +27,6 @@ pkgbase = linux-cachyos-rc
 	makedepends = clang
 	makedepends = llvm
 	makedepends = lld
-	makedepends = pahole>=1:1.32-2
 	options = !strip
 	options = !debug
 	options = !lto
@@ -75,5 +74,4 @@ pkgname = linux-cachyos-rc-headers
 	depends = clang
 	depends = llvm
 	depends = lld
-	depends = pahole>=1:1.32-2
 	provides = LINUX-HEADERS

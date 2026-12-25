@@ -16,23 +16,17 @@ jobs:
       matrix:
         toolchain: [gcc, clang]
 
-    runs-on: ubuntu-latest
-    container: archlinux:base-devel
+    # Set CI_RUNNER=cachyos-actionserver to use the self-hosted runners.
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    container: cachyos/cachyos:latest
     steps:
     - name: Checkout
       uses: actions/checkout@v4
     - name: Setup build environment
       run: |
-          # Use CachyOS repository
-          cat << 'EOF' >> /etc/pacman.conf
-          [cachyos]
-          Server = https://mirror.cachyos.org/repo/x86_64/cachyos
-          EOF
-
-          pacman-key --init
-          pacman-key --recv-keys F3B607488DB35A47 --keyserver keyserver.ubuntu.com
-          pacman-key --lsign-key F3B607488DB35A47
-          pacman -Syu --noconfirm --needed ccache
+          # Pacman cannot isolate hook and scriptlet networking inside Docker.
+          sed -i '/^\[options\]/a DisableSandboxNetwork' /etc/pacman.conf
+          pacman -Syu --noconfirm --needed base-devel ccache
 
           # Setup builder user
           useradd builder -m
@@ -48,6 +42,10 @@ jobs:
           # Setup ccache
           sed -i 's|!ccache|ccache|' /etc/makepkg.conf
           sudo -u builder mkdir -p ${{ env.CCACHE_DIR }}
+    - name: Import kernel signing keys
+      run: |
+          awk '$1 == "validpgpkeys" { print $3 }' linux-cachyos/.SRCINFO |
+            xargs sudo -H -u builder gpg --batch --keyserver hkps://keyserver.ubuntu.com --recv-keys
     - name: Setup ccache
       id: cache
       uses: actions/cache@v4
@@ -61,6 +59,8 @@ jobs:
       env:
         _build_zfs: yes
         _build_nvidia_open: yes
+        _build_nvidia_580xx: yes
+        _build_r8125: yes
         _use_llvm_lto: ${{ matrix.toolchain == 'gcc' && 'none' || 'thin' }}
       run: |
           cd "linux-cachyos"

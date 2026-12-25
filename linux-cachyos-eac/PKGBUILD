@@ -176,34 +176,31 @@
 # 1. Compile Kernel with _autofdo=yes and _build_debug=yes
 # 2. Boot the kernel in QEMU or on your system, see Workload
 # 3. Profile the kernel and convert the profile, see Generating the Profile for AutoFDO
-# 4. Put the profile into the sourcedir
-# 5. Run kernel build again with the _autofdo_profile_name path to profile specified
+# 4. Put the profile beside the PKGBUILD and set _autofdo_profile_name to its filename.
+# 5. Run updpkgsums with the same options as makepkg whenever profile inputs change.
 : "${_autofdo:=no}"
 
 # Name for the AutoFDO profile
 : "${_autofdo_profile_name:=}"
 
-# Propeller should be applied, after the kernel is optimized with AutoFDO
-# Workflow:
-# 1. Proceed with above AutoFDO Optimization, but enable at the final compilation also _propeller
-# 2. Boot into the AutoFDO Kernel and profile it
-# 3. Convert the profile into the propeller profile, example:
-# create_llvm_prof --binary=/usr/src/debug/linux-cachyos-rc/vmlinux --profile=propeller.data --format=propeller --propeller_output_module_name --out=propeller_cc_profile.txt --propeller_symorder=propeller_ld_profile.txt
-# 4. Place the propeller_cc_profile.txt and propeller_ld_profile.txt into the srcdir
-# 5. Enable _propeller_prefix
+# Propeller on top of AutoFDO
+# 1. Keep the AutoFDO profile and _build_debug=yes. Enable _propeller=yes.
+# 2. Boot the training kernel and record the workload again without perf record -z.
+# 3. From the PKGBUILD directory, use the matching training kernel's vmlinux:
+#    generate_propeller_profiles --binary=/usr/src/debug/linux-cachyos-eac/vmlinux \
+#        --profile=propeller.data --cc_profile=propeller_cc_profile.txt \
+#        --ld_profile=propeller_ld_profile.txt
+# 4. Set _propeller_profiles=yes to require both files, run updpkgsums and rebuild
+#    with the same AutoFDO profile. Use makepkg without -e to stage new files.
 : "${_propeller:=no}"
 
-# Enable this after the profiles have been generated
-: "${_propeller_profiles:=no}"
+# auto uses a complete pair beside the PKGBUILD and trains if both are absent.
+# Use no to retrain with old files present, or yes to require both files.
+: "${_propeller_profiles:=auto}"
 
 # ATTENTION: Do not modify after this line
 _is_lto_kernel() {
     [[ "$_use_llvm_lto" = "thin" || "$_use_llvm_lto" = "full"  || "$_use_llvm_lto" = "thin-dist" ]]
-    return $?
-}
-
-_is_ci_build() {
-    [[ -n "$CI" || -n "$GITHUB_RUN_ID" ]]
     return $?
 }
 
@@ -218,13 +215,13 @@ else
 fi
 
 pkgbase="linux-$_pkgsuffix"
-_major=7.3
-_minor=9
+_major=7.4
+_minor=0
 #_minorc=$((_minor+1))
 #_rcver=rc8
 pkgver=${_major}.${_minor}
-_tagrel=1
-pkgrel=1
+_tagrel=3
+pkgrel=3
 _srcname=cachyos-${_major}.${_minor}-${_tagrel}
 pkgdesc='Linux EEVDF + LTO Cachy Sauce Kernel by CachyOS configured for Easy Anti-Cheat Linux v2'
 _kernver="$pkgver-$pkgrel"
@@ -273,9 +270,7 @@ validpgpkeys=(
 
 # LLVM makedepends
 if _is_lto_kernel; then
-    # pahole needs the --lang_exclude fix for merged LTO CUs to generate
-    # BTF for Rust modules
-    makedepends+=(clang llvm lld 'pahole>=1:1.32-2')
+    makedepends+=(clang llvm lld)
     source+=("${_patchsource}/misc/dkms-clang.patch")
     BUILD_FLAGS=(
         CC=clang
@@ -300,30 +295,56 @@ fi
 if [ "$_build_nvidia_open" = "yes" ]; then
     source+=("https://download.nvidia.com/XFree86/${_nv_open_pkg%"-$_nv_ver"}/${_nv_open_pkg}.tar.xz"
              "${_patchsource}/misc/nvidia/0001-fix-dsc-correct-RC-parameter-tables-to-match-VESA-DS.patch"
-             "${_patchsource}/misc/nvidia/0002-fix-dp-add-Bigscreen-Beyond-VR-headset-to-WAR-databa.patch")
+             "${_patchsource}/misc/nvidia/0002-fix-dp-add-Bigscreen-Beyond-VR-headset-to-WAR-databa.patch"
+             "${_patchsource}/misc/nvidia/0006-fix-rmapi-insert-DMA-mapping-before-DevMemoryTable-e.patch")
 fi
 
 if [ "$_build_nvidia_580xx" = "yes" ]; then
     source+=("https://us.download.nvidia.com/XFree86/Linux-x86_64/${_nv_580xx_ver}/${_nv_580xx_pkg}.run"
              "${_patchsource}/misc/nvidia-580xx/0001-Enable-atomic-kernel-modesetting-by-default.patch"
              "${_patchsource}/misc/nvidia-580xx/0002-fix-hw-cursor-kde.patch"
+             "${_patchsource}/misc/nvidia-580xx/0003-Fix-build-on-Linux-7.4.patch"
              "${_patchsource}/misc/nvidia-580xx/0005-uvm-Guard-bottom-half-queue-flush-on-suspend.patch")
 fi
 
-# Use generated AutoFDO Profile
-if [ "$_autofdo" = "yes" ] && [ -n "$_autofdo_profile_name" ]; then
-    if [ -e "$_autofdo_profile_name" ]; then
-        source+=("$_autofdo_profile_name")
-    else
-        _die "Failed to find file ${_autofdo_profile_name}"
-    fi
+if [[ $_autofdo = yes || $_propeller = yes ]] && ! _is_lto_kernel; then
+    warning "AutoFDO and Propeller require a Clang build. Disabling them for this GCC build."
+    _autofdo=no
+    _propeller=no
+    _propeller_profiles=no
 fi
 
-# Use generated Propeller Profile
-if [ "$_propeller" = "yes" ] && [ "$_propeller_profiles" = "yes" ]; then
-    source+=(propeller_cc_profile.txt
-             propeller_ld_profile.txt)
+# Keep the selected profiles in source so makepkg verifies their checksums.
+_profile_files=()
+if [[ $_autofdo = yes && -n $_autofdo_profile_name ]]; then
+    _profile_files+=("$_autofdo_profile_name")
 fi
+
+if [[ $_propeller = yes ]]; then
+    case "$_propeller_profiles" in
+        auto)
+            if [[ -e propeller_cc_profile.txt || -e propeller_ld_profile.txt ||
+                  -L propeller_cc_profile.txt || -L propeller_ld_profile.txt ]]; then
+                _propeller_profiles=yes
+            else
+                _propeller_profiles=no
+            fi ;;
+        yes|no) ;;
+        *) _die "Set _propeller_profiles to auto, yes or no." ;;
+    esac
+    if [[ $_propeller_profiles = yes ]]; then
+        _profile_files+=(propeller_cc_profile.txt propeller_ld_profile.txt)
+    fi
+elif [[ $_propeller_profiles = yes ]]; then
+    _die "Set _propeller=yes to use Propeller profiles."
+fi
+
+for _profile in "${_profile_files[@]}"; do
+    [[ $_profile != */* ]] || _die "Use a profile filename beside the PKGBUILD: $_profile"
+    [[ -f $_profile && -r $_profile && -s $_profile ]] ||
+        _die "Missing, unreadable or empty profile beside the PKGBUILD: $_profile"
+    source+=("$_profile")
+done
 
 _eac_sbsign_args=()
 if [ -n "$_eac_sbsign_key" ] && [ -n "$_eac_sbsign_cert" ]; then
@@ -453,11 +474,6 @@ prepare() {
 
     echo "Selecting '$_use_llvm_lto' LLVM level..."
 
-    echo "Enabling QR Code Panic"
-    scripts/config --set-str DRM_PANIC_SCREEN qr_code -e DRM_PANIC_SCREEN_QR_CODE \
-        --set-str DRM_PANIC_SCREEN_QR_CODE_URL https://panic.archlinux.org/panic_report# \
-        --set-val CONFIG_DRM_PANIC_SCREEN_QR_VERSION 40
-
     ### Select tick rate
     case "$_HZ_ticks" in
         100|250|500|600|750|1000)
@@ -505,17 +521,6 @@ prepare() {
         echo "Enabling KBUILD_CFLAGS -O3..."
         scripts/config -d CC_OPTIMIZE_FOR_PERFORMANCE \
             -e CC_OPTIMIZE_FOR_PERFORMANCE_O3
-    fi
-
-    ### CI-only stuff
-    if _is_ci_build; then
-        echo "Detected build inside CI"
-
-        scripts/config \
-            -d CC_OPTIMIZE_FOR_PERFORMANCE_O3 \
-            -e CC_OPTIMIZE_FOR_SIZE \
-            -d DEBUG_KERNEL \
-            -e DEBUG_INFO_REDUCED
     fi
 
     ### Enable bbr3
@@ -585,27 +590,6 @@ prepare() {
         grep -q '^CONFIG_LSM=".*bpf' .config || _die "CONFIG_LSM does not contain bpf"
     fi
 
-    # Enable Clang AutoFDO
-    # Add additonal check if Thin or Full LTO is enabled otherwise die
-    if [ "$_autofdo" = "yes" ]; then
-        scripts/config -e AUTOFDO_CLANG
-    fi
-
-    if [ "$_autofdo" = "yes" ] && [ -n "$_autofdo_profile_name" ]; then
-        echo "AutoFDO profile has been found..."
-        BUILD_FLAGS+=(CLANG_AUTOFDO_PROFILE="${srcdir}/${_autofdo_profile_name}")
-    fi
-
-    # Propeller Optimization
-    if [ "$_propeller" = "yes" ]; then
-        scripts/config -e PROPELLER_CLANG
-    fi
-
-    if [ "$_propeller" = "yes" ] && [ "$_propeller_profiles" = "yes" ]; then
-        echo "Propeller profile has been found..."
-        BUILD_FLAGS+=(CLANG_PROPELLER_PROFILE_PREFIX="${srcdir}/propeller")
-    fi
-
     ### Optionally use running kernel's config
     # code originally by nous; http://aur.archlinux.org/packages.php?ID=40191
     if [ "$_use_current" = "yes" ]; then
@@ -630,6 +614,14 @@ prepare() {
         else
             _die "No modprobed.db data found"
         fi
+    fi
+
+    # Apply requested profiling options after importing or pruning the config.
+    if [ "$_autofdo" = "yes" ]; then
+        scripts/config -e AUTOFDO_CLANG
+    fi
+    if [ "$_propeller" = "yes" ]; then
+        scripts/config -e PROPELLER_CLANG
     fi
 
     ### Rewrite configuration
@@ -692,11 +684,32 @@ _sign_modules() {
 
 build() {
     cd "$_srcname"
-    make "${BUILD_FLAGS[@]}" -j"$(nproc)" all
 
-    if ! _is_ci_build; then
-        make -C tools/bpf/bpftool vmlinux.h feature-clang-bpf-co-re=1
+    # makepkg -e skips prepare() and source extraction.
+    local profile
+    for profile in "${_profile_files[@]}"; do
+        [[ -f $srcdir/$profile && -r $srcdir/$profile && -s $srcdir/$profile ]] ||
+            _die "Missing or invalid $profile in srcdir. Rerun makepkg without -e."
+    done
+    if [ "$_autofdo" = "yes" ]; then
+        grep -qx 'CONFIG_AUTOFDO_CLANG=y' .config || _die "Prepare a kernel with CONFIG_AUTOFDO_CLANG=y."
+        if [ -n "$_autofdo_profile_name" ]; then
+            echo "Using AutoFDO profile $_autofdo_profile_name..."
+            BUILD_FLAGS+=(CLANG_AUTOFDO_PROFILE="${srcdir}/${_autofdo_profile_name}")
+        fi
     fi
+    if [ "$_propeller" = "yes" ]; then
+        grep -qx 'CONFIG_PROPELLER_CLANG=y' .config || _die "Prepare a kernel with CONFIG_PROPELLER_CLANG=y."
+        if [ "$_propeller_profiles" = "yes" ]; then
+            echo "Using Propeller compiler and linker profiles..."
+            BUILD_FLAGS+=(CLANG_PROPELLER_PROFILE_PREFIX="${srcdir}/propeller")
+        else
+            echo "Building a Propeller training kernel..."
+        fi
+    fi
+
+    make "${BUILD_FLAGS[@]}" -j"$(nproc)" all
+    make -C tools/bpf/bpftool vmlinux.h feature-clang-bpf-co-re=1
 
     local MODULE_FLAGS=(
        KERNEL_UNAME="${_kernuname}"
@@ -797,7 +810,7 @@ _package-headers() {
     provides=(LINUX-HEADERS)
 
     if _is_lto_kernel; then
-        depends+=(clang llvm lld 'pahole>=1:1.32-2')
+        depends+=(clang llvm lld)
     fi
 
     cd "${_srcname}"
@@ -805,12 +818,7 @@ _package-headers() {
 
     echo "Installing build files..."
     install -Dt "$builddir" -m644 .config Makefile Module.symvers System.map \
-        localversion.* version vmlinux
-
-    if ! _is_ci_build; then
-        install -Dt "$builddir" -m644 tools/bpf/bpftool/vmlinux.h
-    fi
-
+        localversion.* version vmlinux tools/bpf/bpftool/vmlinux.h
     install -Dt "$builddir/kernel" -m644 kernel/Makefile
     install -Dt "$builddir/arch/x86" -m644 arch/x86/Makefile
     cp -t "$builddir" -a scripts
@@ -1029,17 +1037,19 @@ for _p in "${pkgname[@]}"; do
     }"
 done
 
-b2sums=('dd6d5bf09ed0edafd56b8a4421aa9c431e3d169bb3701ad377240edc674ae49b3a92df396a3a2f4b791fbafb6391aeb62f488054285e7910d0c93e75531e214d'
+b2sums=('1c1fd757e0d0167a1e81e61e70db7164afa653f4cf965f9c1f379c4b06312659bdd95b1d85e0643b5dc67b72607025f640d62d5191245490b1fe1f5eb5bef188'
         'SKIP'
-        'e6fc382da6b317f14b0ffe1e22e120ea8c9efa03a95ee58360765629b7b81f89e98f04349134232215ae0ff8aa10c2200a7551a3c3aeb1e5d1fb1e4c5673f0e9'
-        'c992567bd7dd8553432be496ffa1c17e2f5ebe9c7edb51945cf977e1b742dd6517c210d8843bb82744ca705efd07f8027cd7dde41b50215ebd707a34aa81462e'
+        '8c3d46ba9f6b83ca27a796374841254f02bd4600f58a78a9a07b88719996c3e546569cebab39611fc438ddb844aa54aa8968aed471acfa3530ae7c5eee19eea5'
+        'cb10d76ed978235db2f7db2de8a239331cf0b1bbf0482d32a5037e3602d6f9fb10a582a719ea49d53b7c15ff465e0f1a0594e61f3b235508336c67aa13f12bb4'
         'b280c40607e323e7c1605a1a8f4776709560a1e3d8ade149ef7d79a1bd44bb818a79d9e8b9a14786603d0695bcaf1c9f4ed6a0e2bd936d88fd30b4bd96d76d00'
         '485afc639ad2ea8d28c31e3aed68377789d312cbc62dd0ded2a10bde92767c34bc9c0cddd129b16f28a2035464290fc20f9b0790e002cb65fe851db95c958a2c'
         '43386fb36a975bd5215d477bd2e11d91adbdc20393b9898788ee5734834aaeb6af83e8e493a0d20f6bd7fd6ecbff124f7877ede44c3beafb007b9c7effa44fe6'
         '8106fe252012ca17f32c56877a98e047befe15c71adc0e6c97927760e08bfe7f78a8b71721470564514328c470f26345ec81796bd9dedd47a6c330d57205fae8'
+        'a4f5321f838f380fb2c53be2c3a0f7f62ae82c21a3657e2c8124f48a31dae3426d5a66cdfc2ed9f71cae232bebb37029aa29b75fe4f34b217ec30cc092706158'
         '20cd1b28cb0cd0bc2c1c63e40a9721140a23c4f6adc0a303f9c6c89606c2fed26ac29f4b3023732ca050a54386894bb59a799e76971674ccc018070bd489559f'
         '05a3cc4954a37897d08e93e8ea1726fc395a12cfb1509f09560bdcf0ae14ed4ca518fda566a618c92db0fb6573e3ed7d02172dd76a3b145982060e060525365b'
         'e07c8366bb0c8aece1f917d60719fb365e30d5bf652abcb6bc319a08093b172f717c593f8ee108bdce951de8b4800ea4a01f9525df01e5082990327ca58f2f11'
+        '81713ea05f4e57326fb9736f4f1c1d208b96d5637b1ff0123e9652acc7d5d6fe36883636ef0e6a1ce42848a5bfa6285a41cef23ca41dc8ae59c9c208bf5024a1'
         'd3d1a8371c8c7a217070d0ce52cd4573459bcdb26aaf32a7cb9206ba2d8610d45fdf23dd17fd338df2040c9e7035af5af71799baf2cdba22a43f285f431d1bd6'
         '150f8afcf4fc62b5078ecd29c56debe561ec7294525e187b6102a6b2fa98c4aaee9df4e9ae8e62805f4dfc149266e568fc226cd0bfcb2bec5072f980a478ca07'
         '9fc1c5b6a1ebc8ef1f3ae67beae3b1f3d19aae3775486659ef55574de77db5026a9c0832c137f30292609c98178458bc00e1a976993f1dd7075a0e163ab03c91'

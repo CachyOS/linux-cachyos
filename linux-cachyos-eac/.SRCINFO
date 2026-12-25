@@ -1,7 +1,7 @@
 pkgbase = linux-cachyos-eac
 	pkgdesc = Linux EEVDF + LTO Cachy Sauce Kernel by CachyOS configured for Easy Anti-Cheat Linux v2
-	pkgver = 7.3.9
-	pkgrel = 1
+	pkgver = 7.4.0
+	pkgrel = 3
 	url = https://github.com/CachyOS/linux-cachyos
 	arch = x86_64
 	license = GPL-2.0-only
@@ -27,40 +27,45 @@ pkgbase = linux-cachyos-eac
 	makedepends = clang
 	makedepends = llvm
 	makedepends = lld
-	makedepends = pahole>=1:1.32-2
 	makedepends = git
+	makedepends = libp11
+	makedepends = sbsigntools
 	options = !strip
 	options = !debug
 	options = !lto
-	source = https://github.com/CachyOS/linux/releases/download/cachyos-7.3.9-1/cachyos-7.3.9-1.tar.gz
-	source = https://github.com/CachyOS/linux/releases/download/cachyos-7.3.9-1/cachyos-7.3.9-1.tar.gz.asc
+	source = https://github.com/CachyOS/linux/releases/download/cachyos-7.4.0-3/cachyos-7.4.0-3.tar.gz
+	source = https://github.com/CachyOS/linux/releases/download/cachyos-7.4.0-3/cachyos-7.4.0-3.tar.gz.asc
 	source = config
-	source = https://raw.githubusercontent.com/cachyos/kernel-patches/master/7.3/misc/dkms-clang.patch
+	source = https://raw.githubusercontent.com/cachyos/kernel-patches/master/7.4/misc/dkms-clang.patch
 	source = git+https://github.com/cachyos/zfs.git#commit=ee9e4c47d2e1693b5c74ddceda8b528be3870b73
 	source = https://download.nvidia.com/XFree86/NVIDIA-kernel-module-source/NVIDIA-kernel-module-source-620.85.02.tar.xz
-	source = https://raw.githubusercontent.com/cachyos/kernel-patches/master/7.3/misc/nvidia/0001-fix-dsc-correct-RC-parameter-tables-to-match-VESA-DS.patch
-	source = https://raw.githubusercontent.com/cachyos/kernel-patches/master/7.3/misc/nvidia/0002-fix-dp-add-Bigscreen-Beyond-VR-headset-to-WAR-databa.patch
+	source = https://raw.githubusercontent.com/cachyos/kernel-patches/master/7.4/misc/nvidia/0001-fix-dsc-correct-RC-parameter-tables-to-match-VESA-DS.patch
+	source = https://raw.githubusercontent.com/cachyos/kernel-patches/master/7.4/misc/nvidia/0002-fix-dp-add-Bigscreen-Beyond-VR-headset-to-WAR-databa.patch
+	source = https://raw.githubusercontent.com/cachyos/kernel-patches/master/7.4/misc/nvidia/0006-fix-rmapi-insert-DMA-mapping-before-DevMemoryTable-e.patch
 	source = https://us.download.nvidia.com/XFree86/Linux-x86_64/580.196.11/NVIDIA-Linux-x86_64-580.196.11.run
-	source = https://raw.githubusercontent.com/cachyos/kernel-patches/master/7.3/misc/nvidia-580xx/0001-Enable-atomic-kernel-modesetting-by-default.patch
-	source = https://raw.githubusercontent.com/cachyos/kernel-patches/master/7.3/misc/nvidia-580xx/0002-fix-hw-cursor-kde.patch
-	source = https://raw.githubusercontent.com/cachyos/kernel-patches/master/7.3/misc/nvidia-580xx/0005-uvm-Guard-bottom-half-queue-flush-on-suspend.patch
+	source = https://raw.githubusercontent.com/cachyos/kernel-patches/master/7.4/misc/nvidia-580xx/0001-Enable-atomic-kernel-modesetting-by-default.patch
+	source = https://raw.githubusercontent.com/cachyos/kernel-patches/master/7.4/misc/nvidia-580xx/0002-fix-hw-cursor-kde.patch
+	source = https://raw.githubusercontent.com/cachyos/kernel-patches/master/7.4/misc/nvidia-580xx/0003-Fix-build-on-Linux-7.4.patch
+	source = https://raw.githubusercontent.com/cachyos/kernel-patches/master/7.4/misc/nvidia-580xx/0005-uvm-Guard-bottom-half-queue-flush-on-suspend.patch
 	source = git+https://github.com/aravance/r8125.git#commit=7ae458895545f023fc27d8f3d1385e21b6b581cf
-	source = https://raw.githubusercontent.com/cachyos/kernel-patches/master/7.3/misc/r8125/0001-Remove-rtltool.patch
+	source = https://raw.githubusercontent.com/cachyos/kernel-patches/master/7.4/misc/r8125/0001-Remove-rtltool.patch
 	source = git+https://github.com/Fred78290/nct6687d.git#commit=3e4861052c5d7931e66b6cb6a6484e733ff8a419
 	validpgpkeys = E18447AC260021D31F3FF6C4C8A2A4774B8B63C4
 	validpgpkeys = E8B9AA39F054E30E8290D492C3C4820857F654FE
 	validpgpkeys = FA8F4EED8E0A3C02E087A18E886DC30D41BCA90F
-	b2sums = dd6d5bf09ed0edafd56b8a4421aa9c431e3d169bb3701ad377240edc674ae49b3a92df396a3a2f4b791fbafb6391aeb62f488054285e7910d0c93e75531e214d
+	b2sums = 1c1fd757e0d0167a1e81e61e70db7164afa653f4cf965f9c1f379c4b06312659bdd95b1d85e0643b5dc67b72607025f640d62d5191245490b1fe1f5eb5bef188
 	b2sums = SKIP
-	b2sums = e6fc382da6b317f14b0ffe1e22e120ea8c9efa03a95ee58360765629b7b81f89e98f04349134232215ae0ff8aa10c2200a7551a3c3aeb1e5d1fb1e4c5673f0e9
-	b2sums = c992567bd7dd8553432be496ffa1c17e2f5ebe9c7edb51945cf977e1b742dd6517c210d8843bb82744ca705efd07f8027cd7dde41b50215ebd707a34aa81462e
+	b2sums = 8c3d46ba9f6b83ca27a796374841254f02bd4600f58a78a9a07b88719996c3e546569cebab39611fc438ddb844aa54aa8968aed471acfa3530ae7c5eee19eea5
+	b2sums = cb10d76ed978235db2f7db2de8a239331cf0b1bbf0482d32a5037e3602d6f9fb10a582a719ea49d53b7c15ff465e0f1a0594e61f3b235508336c67aa13f12bb4
 	b2sums = b280c40607e323e7c1605a1a8f4776709560a1e3d8ade149ef7d79a1bd44bb818a79d9e8b9a14786603d0695bcaf1c9f4ed6a0e2bd936d88fd30b4bd96d76d00
 	b2sums = 485afc639ad2ea8d28c31e3aed68377789d312cbc62dd0ded2a10bde92767c34bc9c0cddd129b16f28a2035464290fc20f9b0790e002cb65fe851db95c958a2c
 	b2sums = 43386fb36a975bd5215d477bd2e11d91adbdc20393b9898788ee5734834aaeb6af83e8e493a0d20f6bd7fd6ecbff124f7877ede44c3beafb007b9c7effa44fe6
 	b2sums = 8106fe252012ca17f32c56877a98e047befe15c71adc0e6c97927760e08bfe7f78a8b71721470564514328c470f26345ec81796bd9dedd47a6c330d57205fae8
+	b2sums = a4f5321f838f380fb2c53be2c3a0f7f62ae82c21a3657e2c8124f48a31dae3426d5a66cdfc2ed9f71cae232bebb37029aa29b75fe4f34b217ec30cc092706158
 	b2sums = 20cd1b28cb0cd0bc2c1c63e40a9721140a23c4f6adc0a303f9c6c89606c2fed26ac29f4b3023732ca050a54386894bb59a799e76971674ccc018070bd489559f
 	b2sums = 05a3cc4954a37897d08e93e8ea1726fc395a12cfb1509f09560bdcf0ae14ed4ca518fda566a618c92db0fb6573e3ed7d02172dd76a3b145982060e060525365b
 	b2sums = e07c8366bb0c8aece1f917d60719fb365e30d5bf652abcb6bc319a08093b172f717c593f8ee108bdce951de8b4800ea4a01f9525df01e5082990327ca58f2f11
+	b2sums = 81713ea05f4e57326fb9736f4f1c1d208b96d5637b1ff0123e9652acc7d5d6fe36883636ef0e6a1ce42848a5bfa6285a41cef23ca41dc8ae59c9c208bf5024a1
 	b2sums = d3d1a8371c8c7a217070d0ce52cd4573459bcdb26aaf32a7cb9206ba2d8610d45fdf23dd17fd338df2040c9e7035af5af71799baf2cdba22a43f285f431d1bd6
 	b2sums = 150f8afcf4fc62b5078ecd29c56debe561ec7294525e187b6102a6b2fa98c4aaee9df4e9ae8e62805f4dfc149266e568fc226cd0bfcb2bec5072f980a478ca07
 	b2sums = 9fc1c5b6a1ebc8ef1f3ae67beae3b1f3d19aae3775486659ef55574de77db5026a9c0832c137f30292609c98178458bc00e1a976993f1dd7075a0e163ab03c91
@@ -98,20 +103,19 @@ pkgname = linux-cachyos-eac-headers
 	depends = clang
 	depends = llvm
 	depends = lld
-	depends = pahole>=1:1.32-2
 	provides = LINUX-HEADERS
 
 pkgname = linux-cachyos-eac-zfs
 	pkgdesc = zfs module for the Linux EEVDF + LTO Cachy Sauce Kernel by CachyOS configured for Easy Anti-Cheat Linux v2 kernel
 	license = CDDL
 	depends = pahole
-	depends = linux-cachyos-eac=7.3.9-1
+	depends = linux-cachyos-eac=7.4.0-3
 	provides = ZFS-MODULE
 
 pkgname = linux-cachyos-eac-nvidia-open
 	pkgdesc = nvidia open modules of 620.85.02 driver for the linux-cachyos-eac kernel
 	license = MIT AND GPL-2.0-only
-	depends = linux-cachyos-eac=7.3.9-1
+	depends = linux-cachyos-eac=7.4.0-3
 	depends = nvidia-utils=620.85.02
 	depends = libglvnd
 	provides = NVIDIA-MODULE
@@ -121,7 +125,7 @@ pkgname = linux-cachyos-eac-nvidia-open
 pkgname = linux-cachyos-eac-nvidia-580xx
 	pkgdesc = nvidia module of 580.196.11 driver for the linux-cachyos-eac kernel
 	license = custom
-	depends = linux-cachyos-eac=7.3.9-1
+	depends = linux-cachyos-eac=7.4.0-3
 	depends = nvidia-580xx-utils=580.196.11
 	depends = libglvnd
 	provides = NVIDIA-MODULE
@@ -130,9 +134,9 @@ pkgname = linux-cachyos-eac-nvidia-580xx
 pkgname = linux-cachyos-eac-r8125
 	pkgdesc = r8125 modules for the linux-cachyos-eac kernel
 	license = GPL-2.0-only
-	depends = linux-cachyos-eac=7.3.9-1
+	depends = linux-cachyos-eac=7.4.0-3
 
 pkgname = linux-cachyos-eac-nct6687d
 	pkgdesc = nct6687 hwmon module (Nuvoton NCT6687-R fan control) for the linux-cachyos-eac kernel
 	license = GPL-2.0-only
-	depends = linux-cachyos-eac=7.3.9-1
+	depends = linux-cachyos-eac=7.4.0-3
