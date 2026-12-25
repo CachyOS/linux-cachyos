@@ -73,9 +73,6 @@ pkgname = linux-cachyos-headers
 	depends = zlib
 	depends = zstd
 	depends = linux-cachyos
-	depends = clang
-	depends = llvm
-	depends = lld
 	provides = LINUX-HEADERS
 	provides = linux-cachyos-lto-headers=7.4.0-5
 	replaces = linux-cachyos-lto-headers
